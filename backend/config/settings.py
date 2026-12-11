@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,13 +20,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-@h)+c1df3o_(q9jw7w0_&i^0a%*s0l5o$40b1%^(24-x$e2(za'
+# La clave secreta se lee del entorno (variable de entorno DJANGO_SECRET_KEY).
+# Si no esta definida se genera una aleatoria en cada arranque: sirve para
+# desarrollo local, pero en produccion hay que fijarla en el entorno.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or "django-insecure-" + os.urandom(32).hex()
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 
 # Application definition
